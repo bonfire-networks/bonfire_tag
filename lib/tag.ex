@@ -555,6 +555,9 @@ defmodule Bonfire.Tag do
       end
 
       # repo().maybe_preload(thing, :tags)
+    else
+      error(thing, "Tags: nothing to tag, no pointer found for the thing")
+      {:error, :not_found}
     end
   end
 
@@ -607,8 +610,13 @@ defmodule Bonfire.Tag do
 
   defp thing_to_pointer(pointer_id) when is_binary(pointer_id),
     do:
-      Needles.one(id: pointer_id, skip_boundary_check: true)
+      Needles.one(pointer_id, skip_boundary_check: true)
       |> thing_to_pointer()
+
+  defp thing_to_pointer({:error, e}) do
+    error(e, "Tags: could not get a pointer for the thing to tag")
+    nil
+  end
 
   defp thing_to_pointer(other) do
     warn(other, "dunno how to get a pointer from")
