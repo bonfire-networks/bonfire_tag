@@ -13,6 +13,24 @@ defmodule Bonfire.Tag.TagTest do
     assert tag_1.id == tag_2.id
   end
 
+  test "tag_things_changeset puts the given things on the tagged association" do
+    user = Bonfire.Me.Fake.fake_user!(Bonfire.Me.Fake.fake_account!())
+
+    {:ok, post} =
+      Bonfire.Posts.publish(
+        current_user: user,
+        post_attrs: %{post_content: %{html_body: "<p>a post</p>"}},
+        boundary: "public"
+      )
+
+    {:ok, hashtag} = Tag.get_or_create_hashtag("changesettag")
+
+    assert %Ecto.Changeset{changes: %{tagged: [tagged]}} =
+             Tag.tag_things_changeset(post, [%Bonfire.Tag.Tagged{tag_id: hashtag.id}])
+
+    assert tagged.data.tag_id == hashtag.id
+  end
+
   # eg. the Mastodon API's search asks for `limit: 20`
   test "search_hashtag returns no more than the limit" do
     for name <- ["quokkafirst", "quokkasecond", "quokkathird"],

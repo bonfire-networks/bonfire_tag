@@ -635,7 +635,7 @@ defmodule Bonfire.Tag do
     |> repo().maybe_preload(:tagged)
     # |> Changeset.change()
     # Set the association
-    |> Changesets.put_assoc(:tagged, things)
+    |> Needle.Changesets.put_assoc(:tagged, things)
   end
 
   @doc """
