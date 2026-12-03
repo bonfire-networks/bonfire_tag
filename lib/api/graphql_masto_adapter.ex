@@ -165,7 +165,9 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
     This is a public endpoint that doesn't require authentication.
     """
     def account_featured_tags(%{"id" => user_id}, conn) do
-      case Bonfire.Me.Users.by_id(user_id) do
+      users = maybe_module(Bonfire.Me.Users)
+
+      case users && users.by_id(user_id) do
         {:ok, target_user} -> RestAdapter.json(conn, get_featured_hashtags(target_user))
         _ -> RestAdapter.error_fn({:error, :not_found}, conn)
       end

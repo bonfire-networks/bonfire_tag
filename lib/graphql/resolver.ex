@@ -113,7 +113,7 @@ if Code.ensure_loaded?(Bonfire.API.GraphQL) do
       # |> debug
     end
 
-    def tag_prepare(%{profile: %{name: name}} = tag, page_opts, info)
+    def tag_prepare(%{profile: %{name: name}} = tag, _page_opts, _info)
         when not is_nil(name) do
       Map.merge(
         tag,

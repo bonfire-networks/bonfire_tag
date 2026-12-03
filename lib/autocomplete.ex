@@ -70,7 +70,9 @@ defmodule Bonfire.Tag.Autocomplete do
         fallback_return: true
       )
 
-    if module_enabled?(Bonfire.Search) and Bonfire.Search.adapter() do
+    search_module = maybe_module(Bonfire.Search)
+
+    if search_module && search_module.adapter() do
       # First try to use search adapter for autocomplete
       debug("Using search adapter for autocomplete search: #{search}")
 
@@ -79,7 +81,7 @@ defmodule Bonfire.Tag.Autocomplete do
 
       # Perform the search with search adapter
       search_results =
-        Bonfire.Search.search_by_type(search, index_type, limit: @autocomplete_limit)
+        search_module.search_by_type(search, index_type, limit: @autocomplete_limit)
 
       # Format the results for the autocomplete
       if is_list(search_results) and length(search_results) > 0 do

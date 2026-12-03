@@ -2,7 +2,6 @@ defmodule Bonfire.Tag.Web.API.Autocomplete do
   use Bonfire.UI.Common.Web, :controller
 
   alias Bonfire.Tag.Autocomplete
-  import Untangle
 
   def get(conn, %{
         "prefix" => prefix,

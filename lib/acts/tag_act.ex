@@ -14,7 +14,6 @@ defmodule Bonfire.Tag.Acts.Tag do
   import Untangle
   import Bonfire.Epics
 
-  alias Bonfire.Epics
   # alias Bonfire.Epics.Act
   alias Bonfire.Epics.Epic
 

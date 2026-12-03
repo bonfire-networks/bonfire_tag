@@ -294,8 +294,8 @@ defmodule Bonfire.Tag do
   end
 
   def maybe_taxonomy_tag(user, id) do
-    if Bonfire.Common.Extend.extension_enabled?(Bonfire.TaxonomySeeder.TaxonomyTags) do
-      Bonfire.TaxonomySeeder.TaxonomyTags.maybe_make_category(user, id)
+    if taxonomy_tags = maybe_module(Bonfire.TaxonomySeeder.TaxonomyTags) do
+      taxonomy_tags.maybe_make_category(user, id)
     end
   end
 
@@ -371,10 +371,9 @@ defmodule Bonfire.Tag do
       tags_to_add_ids = MapSet.difference(new_tag_ids, current_tag_ids)
 
       # Remove tags that are no longer present
-      remove_result =
-        if not Enum.empty?(tags_to_remove_ids) do
-          Tagged.thing_tags_remove(object, MapSet.to_list(tags_to_remove_ids))
-        end
+      if not Enum.empty?(tags_to_remove_ids) do
+        Tagged.thing_tags_remove(object, MapSet.to_list(tags_to_remove_ids))
+      end
 
       # Add only the new tags (we already have them in all_new_tags)
       if not Enum.empty?(tags_to_add_ids) do
@@ -497,10 +496,12 @@ defmodule Bonfire.Tag do
   #   end
   # end
   def tag_something(user, thing, tags, boost_or_label_category_tags? \\ true, opts \\ []) do
+    boundaries = maybe_module(Bonfire.Boundaries)
+
     if boost_or_label_category_tags? == :skip_boundary_check or
          Keyword.get(opts, :skip_boundary_check) == true or
-         (not is_nil(user) and
-            Bonfire.Boundaries.can?(user, :tag, thing, Keyword.take(opts, [:skip_boundary_check])) ==
+         (not is_nil(user) and not is_nil(boundaries) and
+            boundaries.can?(user, :tag, thing, Keyword.take(opts, [:skip_boundary_check])) ==
               true) do
       do_tag_something(user, thing, tags, boost_or_label_category_tags?)
     else
