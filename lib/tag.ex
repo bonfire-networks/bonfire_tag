@@ -249,10 +249,10 @@ defmodule Bonfire.Tag do
            String.starts_with?(id_or_username_or_url, "http") do
         debug("try get_by_url_ap_id_or_username")
 
-        with {:ok, federated_object_or_character} <-
-               Bonfire.Federate.ActivityPub.AdapterUtils.get_by_url_ap_id_or_username(
-                 id_or_username_or_url
-               ) do
+        with adapter_utils when not is_nil(adapter_utils) <-
+               maybe_module(Bonfire.Federate.ActivityPub.AdapterUtils),
+             {:ok, federated_object_or_character} <-
+               adapter_utils.get_by_url_ap_id_or_username(id_or_username_or_url) do
           debug("federated_object_or_character: #{inspect(federated_object_or_character)}")
 
           {:ok, federated_object_or_character}

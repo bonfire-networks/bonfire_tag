@@ -32,12 +32,16 @@ defmodule Bonfire.Tag.Web.FollowedTagsLive do
   defp list_followed_tags(nil, _attrs), do: {[], nil}
 
   defp list_followed_tags(current_user, attrs) do
+    follows = maybe_module(Follows)
+
     result =
-      Follows.list_followed(current_user,
-        type: Bonfire.Tag.Hashtag,
-        preload: :object,
-        paginate: input_to_atoms(attrs)
-      )
+      if follows,
+        do:
+          follows.list_followed(current_user,
+            type: Bonfire.Tag.Hashtag,
+            preload: :object,
+            paginate: input_to_atoms(attrs)
+          )
 
     tags =
       result

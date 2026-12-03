@@ -83,9 +83,11 @@ defmodule Bonfire.Tag.Acts.Tag do
           |> debug("possible quotes for tagging")
 
         # Process quotes through request system
+        quotes_module = Extend.maybe_module(Bonfire.Social.Quotes)
+
         {approved_quotes, pending_quotes} =
-          if Extend.module_enabled?(Bonfire.Social.Quotes) and quotes != [] do
-            Bonfire.Social.Quotes.process_quotes(current_user, quotes,
+          if quotes_module && quotes != [] do
+            quotes_module.process_quotes(current_user, quotes,
               boundary: epic.assigns[:options][:boundary]
             )
           else
@@ -133,7 +135,11 @@ defmodule Bonfire.Tag.Acts.Tag do
             %{id: id} -> id
             id -> id
           end)
-          |> Bonfire.Social.Tags.maybe_boostable_categories(current_user, ...)
+          |> then(fn candidates ->
+            if tags_module = Extend.maybe_module(Bonfire.Social.Tags),
+              do: tags_module.maybe_boostable_categories(current_user, candidates),
+              else: []
+          end)
           |> maybe_debug(epic, act, ..., "categories_auto_boost")
           |> debug("categories_auto_boost")
 

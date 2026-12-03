@@ -78,7 +78,8 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
 
       case Bonfire.Tag.get_hashtag(name) do
         {:ok, hashtag} ->
-          following = current_user && Follows.following?(current_user, hashtag)
+          follows = maybe_module(Follows)
+          following = current_user && follows && follows.following?(current_user, hashtag)
           RestAdapter.json(conn, Mappers.Tag.from_hashtag(hashtag, following: !!following))
 
         _ ->
@@ -95,11 +96,16 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
 
         # Use :object preload instead of default :object_profile since Hashtags
         # don't have :profile/:character associations, only :named
+        follows = maybe_module(Follows)
+
         result =
-          Follows.list_followed(
-            current_user,
-            [type: Bonfire.Tag.Hashtag, preload: :object] ++ pagination_opts
-          )
+          if follows,
+            do:
+              follows.list_followed(
+                current_user,
+                [type: Bonfire.Tag.Hashtag, preload: :object] ++ pagination_opts
+              ),
+            else: []
 
         {edges, page_info} = extract_edges_and_page_info(result)
 
@@ -213,7 +219,9 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
 
     # Helper to get featured hashtags for a user
     defp get_featured_hashtags(user) do
-      Bonfire.Social.Pins.list_my(current_user: user, skip_boundary_check: true)
+      pins_module = maybe_module(Bonfire.Social.Pins)
+
+      (pins_module && pins_module.list_my(current_user: user, skip_boundary_check: true))
       |> e(:edges, [])
       |> Enum.map(fn pin -> e(pin, :edge, :object, nil) end)
       |> Enum.filter(&is_hashtag?/1)
