@@ -86,11 +86,12 @@ defmodule Bonfire.Tag.Queries do
     where(q, [tag: f], f.id in ^ids)
   end
 
-  def filter(q, {:id, id}) when is_binary(id),
-    do: where(q, [tag: c], c.id == ^id)
-
-  def filter(q, {:id, ids}) when is_list(ids),
-    do: where(q, [tag: c], c.id in ^ids)
+  # TODO: duplicates of the two `{:id, ...}` clauses above, which match the same args
+  # def filter(q, {:id, id}) when is_binary(id),
+  #   do: where(q, [tag: c], c.id == ^id)
+  #
+  # def filter(q, {:id, ids}) when is_list(ids),
+  #   do: where(q, [tag: c], c.id in ^ids)
 
   def filter(q, {:type, types}) when is_list(types) or is_atom(types) do
     table_ids =

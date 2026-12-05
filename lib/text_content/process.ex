@@ -95,10 +95,8 @@ defmodule Bonfire.Tag.TextContent.Process do
     end
   end
 
-  @doc """
-  Formatting text to plain text, HTML, or markdown
-  """
-  defp format_input(text, format \\ "text/plain", options \\ [])
+  # Formatting text to plain text, HTML, or markdown
+  # defp format_input(text, format, options)
 
   # doc """ Formatting text to plain text. """
   defp format_input(text, "text/plain" = content_type, options) do

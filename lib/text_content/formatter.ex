@@ -27,7 +27,8 @@ defmodule Bonfire.Tag.TextContent.Formatter do
   # defp match_mention, do: ~r"^[@&\+][a-zA-Z\d_-]+@[a-zA-Z0-9_-](?:[a-zA-Z0-9-:]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-:]{0,61}[a-zA-Z0-9])?)*|[@&\+][a-zA-Z\d_-]+"u
   # defp match_mention, do: ~r"([@&\+][a-zA-Z\d_-]+@[a-zA-Z0-9:._-]+)*|([@&\+][a-zA-Z\d_-]+)*"u
   defp safe_mention_regex, do: ~r/^(\s*(?<mentions>([@|&amp;|\+|!].+?\s+){1,})+)(?<rest>.*)/s
-  defp markdown_characters_regex, do: ~r/(`|\*|_|{|}|[|]|\(|\)|#|\+|-|\.|!)/
+  # TODO: unused, matched the characters that are special in markdown
+  # defp markdown_characters_regex, do: ~r/(`|\*|_|{|}|[|]|\(|\)|#|\+|-|\.|!)/
 
   @doc """
   Parses a text and replace plain text links with HTML. Returns a tuple with a result text, mentions, and hashtags.
@@ -99,7 +100,7 @@ defmodule Bonfire.Tag.TextContent.Formatter do
   end
 
   # NOTE: merged rather than concatenated so there's exactly one entry per key. With duplicates the winner depends on who reads them (`Keyword.get` takes the first, Linkify takes the last), which is a good way to have a flag mean two different things at once. Precedence: defaults < config < caller.
-  defp linkify_opts(overrides \\ []) do
+  defp linkify_opts(overrides) do
     [
       url_handler: &url_handler/3,
       hashtag: true,
