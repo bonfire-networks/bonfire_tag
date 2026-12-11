@@ -353,7 +353,7 @@ defmodule Bonfire.Tag do
     end
   end
 
-  def maybe_update_tags(creator, object, attrs) do
+  def maybe_update_tags(creator, object, attrs, opts \\ []) do
     # Use the already prepared hashtags, mentions, and quote tags from attrs
     new_hashtags = Map.get(attrs, :hashtags, %{}) |> Map.values()
     new_mentions = Map.get(attrs, :mentions, %{}) |> Map.values()
@@ -378,7 +378,7 @@ defmodule Bonfire.Tag do
       # Add only the new tags (we already have them in all_new_tags)
       if not Enum.empty?(tags_to_add_ids) do
         tags_to_add = all_new_tags |> Enum.filter(&(Enums.id(&1) in tags_to_add_ids))
-        tag_something(creator, object, tags_to_add)
+        tag_something(creator, object, tags_to_add, true, opts)
         # Bonfire.Tag.Tagged.thing_tags_insert(object, tags_to_add)
       end
     end || {:ok, object}
@@ -544,7 +544,7 @@ defmodule Bonfire.Tag do
 
     if pointer do
       tags =
-        Enum.map(tags, &tag_preprocess(user, &1))
+        Enum.map(tags, &resolve_tag(user, &1))
         |> Enum.reject(&is_nil/1)
         |> Enum.uniq_by(&Enums.id/1)
 
@@ -564,26 +564,54 @@ defmodule Bonfire.Tag do
 
   defp do_tag_thing(user, thing, tag), do: do_tag_thing(user, thing, [tag])
 
-  # doc """ Prepare a tag to be used, by loading it from DB if necessary """
-  defp tag_preprocess(_user, %{__struct__: _} = tag),
+  @doc "Turns a tag (a struct, ULID, username, or URL) into a pointer to use as a tag, loading, fetching or making what it names if needed, or nil."
+  def resolve_tag(_user, %{__struct__: _} = tag),
     do: thing_to_pointer(tag)
 
-  defp tag_preprocess(_, tag) when is_nil(tag) or tag == "", do: nil
+  def resolve_tag(_, tag) when is_nil(tag) or tag == "", do: nil
 
-  defp tag_preprocess(_user, {:error, e}) do
+  def resolve_tag(_user, {:error, e}) do
     error(e, "Tags: invalid tag")
     nil
   end
 
-  defp tag_preprocess(user, {_at_mention, tag}), do: tag_preprocess(user, tag)
-  defp tag_preprocess(user, "@" <> tag), do: tag_preprocess(user, tag)
-  defp tag_preprocess(user, "+" <> tag), do: tag_preprocess(user, tag)
-  defp tag_preprocess(user, "&" <> tag), do: tag_preprocess(user, tag)
+  def resolve_tag(user, {_at_mention, tag}), do: resolve_tag(user, tag)
+  def resolve_tag(user, "@" <> tag), do: resolve_tag(user, tag)
+  def resolve_tag(user, "+" <> tag), do: resolve_tag(user, tag)
+  def resolve_tag(user, "&" <> tag), do: resolve_tag(user, tag)
 
-  defp tag_preprocess(_user, tag) when is_binary(tag),
+  # a URL is tagged as a link in a post is: the object it names (found here or fetched), else its link Media
+  def resolve_tag(user, "http" <> _ = url) do
+    # an object of this instance is found without fetching anything, as the preview does not look for those
+    found =
+      with true <- String.starts_with?(url, Bonfire.Common.URIs.base_url()),
+           {:ok, _} = object <- maybe_find_tag(user, url) do
+        object
+      else
+        # a URL with no object or preview to fetch is still kept as a link Media, with no preview
+        _ ->
+          maybe_apply(Bonfire.Files.Media, :maybe_fetch_and_save, [user, url]) ||
+            maybe_apply(Bonfire.Files.Media, :maybe_save, [user, url, %{}])
+      end
+
+    case found do
+      {:ok, object} ->
+        thing_to_pointer(object)
+
+      %{__struct__: Bonfire.Files.Media} = media ->
+        thing_to_pointer(media)
+
+      other ->
+        error(other, "Tags: no object or link Media for the URL, so it is not tagged")
+        nil
+    end
+  end
+
+  # TODO: tag a plain string that is not a URL (eg. a classification such as "food")
+  def resolve_tag(_user, tag) when is_binary(tag),
     do: get(tag) |> from_ok(on_error: nil) |> thing_to_pointer()
 
-  defp tag_preprocess(_user, tag) do
+  def resolve_tag(_user, tag) do
     error(tag, "didn't recognise this as a tag")
 
     nil
