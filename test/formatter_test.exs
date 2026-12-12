@@ -3,6 +3,28 @@ defmodule Bonfire.Tag.FormatterTest do
   alias Bonfire.Tag.TextContent.Formatter
   alias Bonfire.Me.Fake
 
+  describe "url_link_parts/2" do
+    @url "https://meet.example.org/room/abc-123?pwd=xyz"
+
+    test "gives a bare URL's short text and attributes, as a post prints it" do
+      assert {text, attrs} = Formatter.url_link_parts(@url)
+
+      assert text == "meet.example.org/room/abc-12..."
+      assert Map.new(attrs)[:rel] == "nofollow noopener ugc"
+      assert Map.new(attrs)[:href] == @url
+
+      # the same URL in a post
+      {html, _, _, _} = Formatter.linkify(@url, content_type: "text/html")
+      assert html =~ ">#{text}</a>"
+      assert html =~ "nofollow noopener ugc"
+    end
+
+    test "does not truncate a short URL" do
+      assert {"example.org/a", attrs} = Formatter.url_link_parts("https://example.org/a")
+      assert Map.new(attrs)[:href] == "https://example.org/a"
+    end
+  end
+
   describe "linkify should" do
     test "return an empty string on an empty string" do
       assert {"", [], [], []} = Formatter.linkify("")

@@ -121,9 +121,17 @@ defmodule Bonfire.Tag.TextContent.Formatter do
     {text, acc}
   end
 
+  @doc "Gives `{display_text, attrs}` for a bare URL, the same way links in posts are printed. A map of already merged Linkify options is used as is, a keyword list overrides the defaults."
+  def url_link_parts(url, opts \\ [])
+
+  def url_link_parts(url, opts) when is_map(opts), do: Linkify.Builder.prepare_link(url, opts)
+
+  def url_link_parts(url, overrides),
+    do: url_link_parts(url, Map.new(linkify_opts(overrides)))
+
   def url_handler(url, opts, acc) do
     {display_url, attrs} =
-      Linkify.Builder.prepare_link(url, opts)
+      url_link_parts(url, opts)
       |> debug("prepared")
 
     link =
