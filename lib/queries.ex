@@ -41,6 +41,21 @@ defmodule Bonfire.Tag.Queries do
     {data_q, count_q}
   end
 
+  @doc """
+  A subquery for `exists/1` that matches what the outer query's row `field` is tagged with: any of the tag `ids`, or any of the `hashtags` (names). `parent` is the named binding of the outer query that holds the tagged thing, and `field` its field that equals the thing's id.
+
+  One EXISTS per call, so something with several matching tags is listed once. For "tagged with all of these", use one call, and so one `where(exists(...))`, per tag.
+  """
+  def tagged_with(ids, hashtags, parent, field) when is_atom(parent) and is_atom(field) do
+    from(tagged in Tagged,
+      left_join: named in Bonfire.Data.Identity.Named,
+      on: named.id == tagged.tag_id,
+      where: tagged.id == field(parent_as(^parent), ^field),
+      where: tagged.tag_id in ^ids or named.name in ^hashtags,
+      select: 1
+    )
+  end
+
   def join_to(q, table_or_tables, jq \\ :left)
 
   ## many

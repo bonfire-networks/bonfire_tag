@@ -94,13 +94,6 @@ defmodule Bonfire.Tag.FeedFilters do
     |> debug("partitioned")
   end
 
-  defp tagged_with(ids, hashtags) do
-    from(tagged in Bonfire.Tag.Tagged,
-      left_join: named in Bonfire.Data.Identity.Named,
-      on: named.id == tagged.tag_id,
-      where: tagged.id == parent_as(:activity).object_id,
-      where: tagged.tag_id in ^ids or named.name in ^hashtags,
-      select: 1
-    )
-  end
+  defp tagged_with(ids, hashtags),
+    do: Bonfire.Tag.Queries.tagged_with(ids, hashtags, :activity, :object_id)
 end
