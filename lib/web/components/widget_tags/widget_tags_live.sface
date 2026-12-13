@@ -1,12 +1,8 @@
-{#case Bonfire.Common.Settings.get([:ui, :show_trending_tags, :disabled], nil,
-    context: @__context__
-  ) != true and
+{#case Bonfire.Common.Settings.get([:ui, :show_trending_tags, :disabled], nil, context: @__context__) !=
+    true and
     {Bonfire.Common.Settings.get([:ui, :show_trending_tags, :for_last_x_days], 30,
        context: @__context__
-     ),
-     Bonfire.Common.Settings.get([:ui, :show_trending_tags, :limit], 10,
-       context: @__context__
-     )}}
+     ), Bonfire.Common.Settings.get([:ui, :show_trending_tags, :limit], 10, context: @__context__)}}
   {#match {for_last_x_days, limit}}
     {#case Bonfire.Tag.list_trending(
         for_last_x_days,
