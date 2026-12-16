@@ -6,7 +6,8 @@ defmodule Bonfire.Tag.Web.WidgetTagsLive do
   Settings.declare_settings_category(:trending,
     name: l("Trending topics"),
     description: l("Whether the trending topics widget shows, and how it picks them"),
-    parent: :content
+    parent: :content,
+    order: 4
   )
 
   # read in this component's template, so declared here; defaults in `config/bonfire_ui_common.exs` (`show_trending_tags`)
