@@ -22,7 +22,9 @@ defmodule Bonfire.Tag.TagTest do
                user,
                Needle.UID.generate(Bonfire.Data.Social.Post),
                [hashtag],
-               true, skip_boundary_check: true)
+               true,
+               skip_boundary_check: true
+             )
   end
 
   test "tagging something that is neither an object nor an id returns not found instead of crashing" do
