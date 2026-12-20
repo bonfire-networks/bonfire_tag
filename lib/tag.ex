@@ -647,8 +647,10 @@ defmodule Bonfire.Tag do
     nil
   end
 
+  # nil rather than the value itself, which a caller would take as a pointer found
   defp thing_to_pointer(other) do
     warn(other, "dunno how to get a pointer from")
+    nil
   end
 
   @doc """

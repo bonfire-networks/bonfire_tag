@@ -13,6 +13,26 @@ defmodule Bonfire.Tag.TagTest do
     assert tag_1.id == tag_2.id
   end
 
+  test "tagging something that does not exist returns not found instead of crashing" do
+    user = Bonfire.Me.Fake.fake_user!(Bonfire.Me.Fake.fake_account!())
+    {:ok, hashtag} = Tag.get_or_create_hashtag("missingthingtag")
+
+    assert {:error, :not_found} =
+             Tag.tag_something(
+               user,
+               Needle.UID.generate(Bonfire.Data.Social.Post),
+               [hashtag],
+               true, skip_boundary_check: true)
+  end
+
+  test "tagging something that is neither an object nor an id returns not found instead of crashing" do
+    user = Bonfire.Me.Fake.fake_user!(Bonfire.Me.Fake.fake_account!())
+    {:ok, hashtag} = Tag.get_or_create_hashtag("oddthingtag")
+
+    assert {:error, :not_found} =
+             Tag.tag_something(user, :not_a_thing, [hashtag], true, skip_boundary_check: true)
+  end
+
   test "tag_things_changeset puts the given things on the tagged association" do
     user = Bonfire.Me.Fake.fake_user!(Bonfire.Me.Fake.fake_account!())
 
