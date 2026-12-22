@@ -58,7 +58,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
           |> get("/api/v1/tags/surely_nonexistent_#{System.unique_integer([:positive])}")
           |> json_response(404)
 
-        assert response["error"] == "Not found"
+        assert response["error"] == "Not Found"
       end
 
       test "reflects follow status for current user", %{conn: conn, user: user} do
