@@ -94,6 +94,12 @@ defmodule Bonfire.Tag.Acts.Tag do
           end
           |> debug("quote processing results")
 
+        # the ones the author may quote without asking
+        accepted_quotes = approved_quotes
+
+        # already checked: what a remote post links to and may quote (see `Bonfire.Files.Acts.URLPreviews`)
+        approved_quotes = approved_quotes ++ e(epic.assigns, :approved_quotes, [])
+
         context_id = Keyword.get(epic.assigns[:options], :context_id, nil)
 
         # A reply belongs to the group its thread is in, whoever made it. The composer arranges this by mentioning the group, but an API client or an incoming federated activity does not, so derive it here: this act runs for every object type, and after `Threaded`, which has already resolved (and boundary-checked) what is being replied to.
@@ -173,6 +179,7 @@ defmodule Bonfire.Tag.Acts.Tag do
         )
         # Store for later processing
         |> Epic.assign(..., :request_quotes, pending_quotes)
+        |> Epic.assign(..., :accepted_quotes, accepted_quotes)
 
       changeset.action == :delete ->
         # TODO: deletion
