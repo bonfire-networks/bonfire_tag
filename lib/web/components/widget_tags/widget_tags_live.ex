@@ -1,7 +1,13 @@
 defmodule Bonfire.Tag.Web.WidgetTagsLive do
   use Bonfire.UI.Common.Web, :stateless_component
 
-  declare_widget(l("Popular topics"), id: :popular_topics, width: :narrow, skeleton: :chips)
+  declare_widget(l("Popular topics"),
+    id: :popular_topics,
+    width: :narrow,
+    skeleton: :chips,
+    description: l("Hashtags in use"),
+    empty_note: l("Shows once people use hashtags")
+  )
 
   Settings.declare_settings_category(:trending,
     name: l("Trending topics"),
